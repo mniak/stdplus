@@ -20,12 +20,12 @@ go get github.com/mniak/gopkg@latest
 
 ## Usage
 
-Import a package using the same name as its standard library counterpart and replace the import path:
+Replace the standard library import path and keep using the same package name—no alias is required:
 
 ```go
-import mstrings "github.com/mniak/gopkg/strings"
+import "github.com/mniak/gopkg/strings"
 
-message := mstrings.Dedent(`
+message := strings.Dedent(`
     Hello,
       world!
 `)
@@ -33,9 +33,9 @@ message := mstrings.Dedent(`
 ```
 
 ```go
-import mos "github.com/mniak/gopkg/os"
+import "github.com/mniak/gopkg/os"
 
-path := mos.ExpandPath("~/projects/$PROJECT")
+path := os.ExpandPath("~/projects/$PROJECT")
 ```
 
 See the [complete API reference](https://pkg.go.dev/github.com/mniak/gopkg) for package documentation and examples.

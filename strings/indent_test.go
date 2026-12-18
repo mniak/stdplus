@@ -1,10 +1,6 @@
 package strings
 
-import (
-	"testing"
-
-	"github.com/stretchr/testify/assert"
-)
+import "testing"
 
 func TestIndent(t *testing.T) {
 	testCases := []struct {
@@ -41,7 +37,9 @@ func TestIndent(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			assert.Equal(t, testCase.expected, Indent(testCase.input, testCase.prefix))
+			if got := Indent(testCase.input, testCase.prefix); got != testCase.expected {
+				t.Errorf("got %q, want %q", got, testCase.expected)
+			}
 		})
 	}
 }
@@ -126,7 +124,9 @@ func TestDedent(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			assert.Equal(t, testCase.expected, Dedent(testCase.input))
+			if got := Dedent(testCase.input); got != testCase.expected {
+				t.Errorf("got %q, want %q", got, testCase.expected)
+			}
 		})
 	}
 }
@@ -143,7 +143,9 @@ func TestDedentRawStringLiteral(t *testing.T) {
 				Line 3
 		`)
 
-		assert.Equal(t, expected, actual)
+		if actual != expected {
+			t.Errorf("got %q, want %q", actual, expected)
+		}
 	})
 
 	t.Run("content right after the opening backtick", func(t *testing.T) {
@@ -152,6 +154,8 @@ func TestDedentRawStringLiteral(t *testing.T) {
 				Line 3
 		`)
 
-		assert.Equal(t, expected, actual)
+		if actual != expected {
+			t.Errorf("got %q, want %q", actual, expected)
+		}
 	})
 }

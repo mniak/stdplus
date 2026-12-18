@@ -3,8 +3,6 @@ package os
 import (
 	"os"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
 )
 
 func TestExpandTilde(t *testing.T) {
@@ -37,7 +35,9 @@ func TestExpandTilde(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			assert.Equal(t, testCase.expected, ExpandTilde(testCase.input))
+			if got := ExpandTilde(testCase.input); got != testCase.expected {
+				t.Errorf("got %q, want %q", got, testCase.expected)
+			}
 		})
 	}
 }
@@ -47,7 +47,9 @@ func TestExpandTildeWithoutHome(t *testing.T) {
 
 	for _, input := range []string{"~", "~/projects/gopkg", "/etc/hosts"} {
 		t.Run(input, func(t *testing.T) {
-			assert.Equal(t, input, ExpandTilde(input))
+			if got := ExpandTilde(input); got != input {
+				t.Errorf("got %q, want %q", got, input)
+			}
 		})
 	}
 }
@@ -82,7 +84,9 @@ func TestExpandPath(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			assert.Equal(t, testCase.expected, ExpandPath(testCase.input))
+			if got := ExpandPath(testCase.input); got != testCase.expected {
+				t.Errorf("got %q, want %q", got, testCase.expected)
+			}
 		})
 	}
 }
@@ -92,12 +96,16 @@ func TestExpandPathDoesNotExpandHome(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("PROJECT", "gopkg")
 
-	assert.Equal(t, home+string(os.PathSeparator)+"gopkg", ExpandPath("~/$PROJECT"))
+	if got, want := ExpandPath("~/$PROJECT"), home+string(os.PathSeparator)+"gopkg"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
 }
 
 func TestExpandPathWithoutHome(t *testing.T) {
 	t.Setenv("HOME", "")
 	t.Setenv("PROJECT", "gopkg")
 
-	assert.Equal(t, "~/gopkg", ExpandPath("~/$PROJECT"))
+	if got, want := ExpandPath("~/$PROJECT"), "~/gopkg"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
 }

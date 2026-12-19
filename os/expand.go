@@ -28,7 +28,7 @@ func ExpandTilde(path string) string {
 // flags, where both forms are customary:
 //
 //	os.ExpandPath("~/projects/$PROJECT")
-//	// "/home/alice/projects/gopkg", given HOME=/home/alice and PROJECT=gopkg
+//	// "/home/alice/projects/stdplus", given HOME=/home/alice and PROJECT=stdplus
 //
 // Unlike [ExpandEnv], references to variables that are not set are left
 // unchanged instead of being replaced by an empty string, so that a missing

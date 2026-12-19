@@ -7,7 +7,7 @@
 // This package is a drop-in replacement for the standard library [strings] package.
 // Switching only requires changing the import path:
 //
-//	import "github.com/mniak/gopkg/strings"
+//	import "github.com/mniak/stdplus/strings"
 //
 // Compatibility with the standard library is preserved:
 //

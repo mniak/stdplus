@@ -3,7 +3,7 @@ package strings_test
 import (
 	"fmt"
 
-	"github.com/mniak/gopkg/strings"
+	"github.com/mniak/stdplus/strings"
 )
 
 func ExampleIndent() {

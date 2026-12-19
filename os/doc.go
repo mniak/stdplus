@@ -43,7 +43,7 @@
 // This package is a drop-in replacement for the standard library [os] package.
 // Switching only requires changing the import path:
 //
-//	import "github.com/mniak/gopkg/os"
+//	import "github.com/mniak/stdplus/os"
 //
 // Compatibility with the standard library is preserved:
 //

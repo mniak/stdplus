@@ -9,6 +9,7 @@ Each package re-exports the corresponding standard library API and adds focused 
 
 | Package | Description |
 | --- | --- |
+| [`crypto/cipher`](https://pkg.go.dev/github.com/mniak/stdplus/crypto/cipher) | Standard `crypto/cipher` API plus the ECB block mode. |
 | [`os`](https://pkg.go.dev/github.com/mniak/stdplus/os) | Standard `os` API plus helpers for expanding home directories and environment variables in paths. |
 | [`strings`](https://pkg.go.dev/github.com/mniak/stdplus/strings) | Standard `strings` API plus indentation, line extraction, truncation, and ellipsis helpers. |
 

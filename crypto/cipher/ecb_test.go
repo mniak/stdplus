@@ -5,6 +5,7 @@ import (
 	"crypto/aes"
 	"crypto/des"
 	"encoding/hex"
+	"fmt"
 	"testing"
 
 	"github.com/mniak/stdplus/crypto/cipher"
@@ -47,6 +48,52 @@ func TestECB_AES128_NISTVectors(t *testing.T) {
 	}
 }
 
+func TestECB_DES_KnownVector(t *testing.T) {
+	block, err := des.NewCipher(mustHex(t, "133457799bbcdff1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plaintext := mustHex(t, "0123456789abcdef0123456789abcdef")
+	want := mustHex(t, "85e813540f0ab40585e813540f0ab405")
+
+	got := append([]byte(nil), plaintext...)
+	cipher.NewECBEncrypter(block).CryptBlocks(got, got)
+	if !bytes.Equal(got, want) {
+		t.Errorf("encrypt in place: got %x, want %x", got, want)
+	}
+
+	cipher.NewECBDecrypter(block).CryptBlocks(got, got)
+	if !bytes.Equal(got, plaintext) {
+		t.Errorf("decrypt in place: got %x, want %x", got, plaintext)
+	}
+}
+
+func TestECB_EmptyInput(t *testing.T) {
+	block, _ := aes.NewCipher(make([]byte, 16))
+	cipher.NewECBEncrypter(block).CryptBlocks(nil, nil)
+	cipher.NewECBDecrypter(block).CryptBlocks(nil, nil)
+}
+
+func TestECB_MultipleCallsMatchSingleCall(t *testing.T) {
+	block, _ := aes.NewCipher(make([]byte, 16))
+	src := make([]byte, 48)
+	for i := range src {
+		src[i] = byte(i)
+	}
+
+	single := make([]byte, len(src))
+	cipher.NewECBEncrypter(block).CryptBlocks(single, src)
+
+	split := make([]byte, len(src))
+	enc := cipher.NewECBEncrypter(block)
+	enc.CryptBlocks(split[:16], src[:16])
+	enc.CryptBlocks(split[16:], src[16:])
+
+	if !bytes.Equal(single, split) {
+		t.Errorf("got %x, want %x", split, single)
+	}
+}
+
 func TestECB_TripleDES(t *testing.T) {
 	block, err := des.NewTripleDESCipher(mustHex(t, "0123456789abcdeffedcba98765432100123456789abcdef"))
 	if err != nil {
@@ -85,11 +132,30 @@ func TestECB_LargerDstIsUntouchedBeyondSrc(t *testing.T) {
 	}
 }
 
+func TestECB_AdjacentBuffersDoNotPanic(t *testing.T) {
+	block, _ := aes.NewCipher(make([]byte, 16))
+	buf := make([]byte, 64)
+	cipher.NewECBEncrypter(block).CryptBlocks(buf[32:], buf[:32])
+	cipher.NewECBDecrypter(block).CryptBlocks(buf[:32], buf[32:])
+}
+
 func TestECB_Panics(t *testing.T) {
 	block, _ := aes.NewCipher(make([]byte, 16))
 	tests := map[string]func(){
 		"partial block": func() { cipher.NewECBEncrypter(block).CryptBlocks(make([]byte, 32), make([]byte, 17)) },
 		"short dst":     func() { cipher.NewECBDecrypter(block).CryptBlocks(make([]byte, 16), make([]byte, 32)) },
+		"dst ahead of src": func() {
+			buf := make([]byte, 48)
+			cipher.NewECBEncrypter(block).CryptBlocks(buf[16:], buf[:32])
+		},
+		"dst behind src": func() {
+			buf := make([]byte, 48)
+			cipher.NewECBDecrypter(block).CryptBlocks(buf[:32], buf[16:])
+		},
+		"dst shifted by one byte": func() {
+			buf := make([]byte, 33)
+			cipher.NewECBEncrypter(block).CryptBlocks(buf[1:], buf[:32])
+		},
 	}
 	for name, fn := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -101,4 +167,36 @@ func TestECB_Panics(t *testing.T) {
 			fn()
 		})
 	}
+}
+
+func ExampleNewECBEncrypter() {
+	key, _ := hex.DecodeString("133457799bbcdff1")
+	plaintext, _ := hex.DecodeString("0123456789abcdef")
+
+	block, err := des.NewCipher(key)
+	if err != nil {
+		panic(err)
+	}
+
+	ciphertext := make([]byte, len(plaintext))
+	cipher.NewECBEncrypter(block).CryptBlocks(ciphertext, plaintext)
+
+	fmt.Printf("%x\n", ciphertext)
+	// Output: 85e813540f0ab405
+}
+
+func ExampleNewECBDecrypter() {
+	key, _ := hex.DecodeString("133457799bbcdff1")
+	ciphertext, _ := hex.DecodeString("85e813540f0ab405")
+
+	block, err := des.NewCipher(key)
+	if err != nil {
+		panic(err)
+	}
+
+	plaintext := make([]byte, len(ciphertext))
+	cipher.NewECBDecrypter(block).CryptBlocks(plaintext, ciphertext)
+
+	fmt.Printf("%x\n", plaintext)
+	// Output: 0123456789abcdef
 }

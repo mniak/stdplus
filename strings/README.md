@@ -45,3 +45,14 @@ strings.Dedentf(`
 `, "Alice", 3)
 // "Name:  Alice\nItems: 3\n"
 ```
+
+## Lines
+
+### `SplitLines`
+
+Splits a string into lines, accepting `\n`, `\r\n` and `\n\r` as line terminators, even mixed in the same string. The terminators are not included in the lines:
+
+```go
+strings.SplitLines("first\r\nsecond\nthird")
+// []string{"first", "second", "third"}
+```
